@@ -28,6 +28,9 @@ export interface HealthInfo {
   languageCount: number;
 }
 
+/** Offline fallback limit; the server sends the real one. */
+export const FALLBACK_MAX_TEXT_LENGTH = 1000;
+
 /** An error with a message that is safe to show to the person. */
 export class ApiError extends Error {
   readonly status: number;
@@ -41,69 +44,95 @@ export class ApiError extends Error {
   }
 }
 
-async function readJson(response: Response): Promise<Record<string, unknown>> {
+async function readBody(response: Response): Promise<Record<string, unknown>> {
   try {
-    return (await response.json()) as Record<string, unknown>;
+    const parsed: unknown = await response.json();
+    return typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, unknown>) : {};
   } catch {
     return {};
   }
 }
 
-function toApiError(response: Response, body: Record<string, unknown>): ApiError {
-  const message =
-    typeof body.message === 'string' && body.message.length > 0
-      ? body.message
-      : response.status === 429
-        ? 'Too many translations. Wait a minute and try again.'
-        : 'The translation service is not available right now.';
-  const code = typeof body.code === 'string' ? body.code : `http_${response.status}`;
-  return new ApiError(response.status, code, message);
+function stringField(body: Record<string, unknown>, key: string): string | undefined {
+  const value = body[key];
+  return typeof value === 'string' && value.length > 0 ? value : undefined;
 }
 
-export async function getLanguages(signal?: AbortSignal): Promise<{ languages: Language[]; maxTextLength: number }> {
-  const response = await fetch('/api/languages', { signal });
-  const body = await readJson(response);
-  if (!response.ok) throw toApiError(response, body);
+async function request(path: string, init?: RequestInit): Promise<Record<string, unknown>> {
+  let response: Response;
+  try {
+    response = await fetch(path, init);
+  } catch {
+    throw new ApiError(0, 'offline', 'Could not reach the Ghost Translate server. Check your connection.');
+  }
+  const body = await readBody(response);
+  if (!response.ok) {
+    throw new ApiError(
+      response.status,
+      stringField(body, 'code') ?? 'error',
+      stringField(body, 'message') ?? 'Something went wrong. Please try again.',
+    );
+  }
+  return body;
+}
+
+export async function fetchLanguages(): Promise<{ languages: Language[]; maxTextLength: number }> {
+  const body = await request('/api/languages');
+  const raw = Array.isArray(body.languages) ? body.languages : [];
+  const languages = raw.filter(
+    (item): item is Language =>
+      typeof item === 'object' &&
+      item !== null &&
+      typeof (item as Language).code === 'string' &&
+      typeof (item as Language).label === 'string' &&
+      typeof (item as Language).native === 'string',
+  );
+  const max = body.maxTextLength;
   return {
-    languages: Array.isArray(body.languages) ? (body.languages as Language[]) : [],
-    maxTextLength: typeof body.maxTextLength === 'number' ? body.maxTextLength : 1000,
+    languages,
+    maxTextLength: typeof max === 'number' && max > 0 ? max : FALLBACK_MAX_TEXT_LENGTH,
   };
 }
 
-export async function getHealth(signal?: AbortSignal): Promise<HealthInfo> {
-  const response = await fetch('/api/health', { signal });
-  const body = await readJson(response);
-  if (!response.ok) throw toApiError(response, body);
+export async function fetchHealth(): Promise<HealthInfo> {
+  const body = await request('/api/health');
+  const max = body.maxTextLength;
   return {
     ok: body.ok === true,
-    provider: typeof body.provider === 'string' ? body.provider : 'unknown',
+    provider: stringField(body, 'provider') ?? 'unknown',
     live: body.live === true,
-    maxTextLength: typeof body.maxTextLength === 'number' ? body.maxTextLength : 1000,
+    maxTextLength: typeof max === 'number' && max > 0 ? max : FALLBACK_MAX_TEXT_LENGTH,
     languageCount: typeof body.languageCount === 'number' ? body.languageCount : 0,
   };
 }
 
-export async function translateRequest(
-  input: { text: string; sourceLang: string; targetLang: string },
-  signal?: AbortSignal,
-): Promise<TranslateResult> {
-  const response = await fetch('/api/translate', {
+export async function translate(input: {
+  text: string;
+  sourceLang: string;
+  targetLang: string;
+  signal?: AbortSignal;
+}): Promise<TranslateResult> {
+  const body = await request('/api/translate', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-    signal,
+    headers: { 'content-type': 'application/json' },
+    // signal: a second tap or "Stop listening" can cancel a slow request.
+    signal: input.signal,
+    body: JSON.stringify({
+      text: input.text,
+      sourceLang: input.sourceLang,
+      targetLang: input.targetLang,
+    }),
   });
-  const body = await readJson(response);
-  if (!response.ok) throw toApiError(response, body);
-  if (typeof body.translation !== 'string') {
-    throw new ApiError(502, 'provider_error', 'The translation service sent an empty answer. Nothing was saved.');
+  const translation = stringField(body, 'translation');
+  if (!translation) {
+    throw new ApiError(502, 'empty_response', 'The translation service returned nothing. Please try again.');
   }
   return {
-    translation: body.translation,
-    sourceLang: typeof body.sourceLang === 'string' ? body.sourceLang : input.sourceLang,
-    targetLang: typeof body.targetLang === 'string' ? body.targetLang : input.targetLang,
-    detectedSourceLang: typeof body.detectedSourceLang === 'string' ? body.detectedSourceLang : undefined,
-    provider: typeof body.provider === 'string' ? body.provider : 'unknown',
+    translation,
+    sourceLang: stringField(body, 'sourceLang') ?? input.sourceLang,
+    targetLang: stringField(body, 'targetLang') ?? input.targetLang,
+    detectedSourceLang: stringField(body, 'detectedSourceLang'),
+    provider: stringField(body, 'provider') ?? 'unknown',
     live: body.live === true,
     characters: typeof body.characters === 'number' ? body.characters : input.text.length,
   };
