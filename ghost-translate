@@ -1,0 +1,689 @@
+# Ghost Translate — Project Blueprint
+
+## 1. What we’re building
+
+**Ghost Translate** is a simple translation app where users can:
+
+- Write text and translate it into another language.
+- Choose the languages they want to translate between.
+- Swap the source and target languages.
+- Copy the result.
+- Listen to the original text or translated text when their browser supports it.
+- Use their microphone to enter text when their browser supports it.
+- See their translation history on the same device.
+
+### Future versions
+
+After the web app is working, we can add:
+
+- 📷 Camera translation.
+- 🗣️ Real-time conversation mode.
+- 📱 iPhone and Android apps.
+- 👤 Accounts and synced history.
+- 📚 AI language tutor.
+- 🌐 Offline language packs, if we choose technology that supports them.
+
+**Important:** The first version should do a few things properly. We shouldn’t show camera, live conversation, or account buttons as working if they haven’t been built.
+
+---
+
+# 2. Design direction from your reference
+
+The reference has:
+
+- A deep navy-to-black background.
+- A soft blue glow behind the content.
+- Rounded, glass-like panels.
+- White text with lighter blue secondary text.
+- Simple line icons.
+- A large central glowing sphere on the translation screen.
+- Language selectors with country-style icons.
+- A dark text-entry area near the bottom.
+- A premium, mobile-first appearance.
+
+### Ghost Translate’s own identity
+
+We can keep the feeling without copying the reference exactly:
+
+| Element | Ghost Translate direction |
+|---|---|
+| App name | **Ghost Translate** |
+| Tagline | **Speak freely. Understand everyone.** |
+| Main colors | Deep navy, electric blue, soft cyan, white |
+| Background | Dark atmosphere with controlled blue glow |
+| Main graphic | A subtle “Ghost Orb” that responds to app states |
+| Layout | Mobile-first, but comfortable on tablet and desktop |
+| Style | Premium, calm, clean, easy to use |
+| Voice | Friendly and direct—not overly corporate |
+
+The orb can have different states:
+
+- **Idle:** soft glow.
+- **Translating:** gentle pulse.
+- **Success:** brief brighter glow.
+- **Error:** subtle change in color with a clear message.
+
+Respect reduced-motion settings so animation doesn’t get in the user’s way.
+
+---
+
+# 3. What to create first
+
+You need two things:
+
+1. A GitHub repository named **`ghost-translate`**.
+2. A Ghost Chat Project named **Ghost Translate**, containing the project instructions and reference image.
+
+Then open a **Ghost Code** session, select the repository, attach the reference image, and give Ghost Coded the build prompt.
+
+Your GitHub account is already connected as **GhostChatDev**, so you can use that connection.
+
+---
+
+# 4. Create the GitHub repository
+
+On GitHub:
+
+1. Create a new repository.
+2. Name it:
+
+   ```text
+   ghost-translate
+   ```
+
+3. Add a description:
+
+   ```text
+   A mobile-first translation app with a premium Ghost-inspired interface.
+   ```
+
+4. Choose **private** or **public**, depending on whether you want the code visible to everyone.
+5. Initialize it with a README.
+6. Create the repository.
+
+Your repository should then be:
+
+```text
+GhostChatDev/ghost-translate
+```
+
+**Keep API keys out of the repository.** We’ll configure them as environment variables later.
+
+---
+
+# 5. Create the Ghost Chat Project
+
+1. Open the sidebar.
+2. Tap **See more → Projects**.
+3. Create a project named **Ghost Translate**.
+4. Add the following as its project instructions.
+5. Add your reference image to the project files if available. Also attach it to the first Ghost Code task so the coding agent can compare the implementation against it.
+
+## Project instructions
+
+Copy this into the Project:
+
+```text
+PROJECT: Ghost Translate
+
+PRODUCT
+Ghost Translate is a mobile-first translation app. Build the web app first.
+Native iOS and Android apps may come later.
+
+GOAL
+Create a polished, accessible, functional translation experience with its
+own Ghost identity. The first version must prioritize real text translation
+over a large number of unfinished features.
+
+DESIGN
+Use the attached mobile app image as visual inspiration, not as something
+to copy exactly.
+
+The visual direction is:
+- Deep navy and black backgrounds.
+- Controlled electric-blue and cyan glow.
+- Soft glass-like panels and rounded corners.
+- Clear white text and readable secondary text.
+- Premium, calm, modern mobile-first interface.
+- A subtle central Ghost Orb as an original visual element.
+- Responsive layouts for phones, tablets, and desktops.
+
+Do not copy the reference app's name, logo, avatar, or exact branding.
+Avoid excessive blur, decorative clutter, unreadable small text, and
+animation that interferes with usability.
+
+ENGINEERING RULES
+- Work only in the selected ghost-translate repository.
+- Never commit directly to the main branch.
+- Keep API keys and other secrets on the server.
+- Never commit real secrets, credentials, or private user data.
+- Use clear error messages and honest feature labels.
+- Do not present mock translation as real translation.
+- Do not claim a feature works unless it has been tested.
+- Keep the application responsive and accessible.
+- Use semantic HTML, keyboard access, visible focus states, and
+  reduced-motion support.
+- Document setup, environment variables, deployment assumptions,
+  limitations, and tests in the README.
+- Keep changes focused and explain what was implemented and tested.
+
+PRIVACY
+- Do not send translation text to analytics.
+- Local history must remain on the device in version one.
+- Clearly disclose that translation text is sent to the configured
+  translation service.
+- Allow users to delete individual history items and clear all history.
+
+WORKFLOW
+- Build the web app before native apps.
+- Prefer simple, maintainable code over unnecessary complexity.
+- When details are missing, make reasonable decisions and document them.
+- Ask before adding paid third-party services beyond the selected
+  translation provider or expanding the project scope.
+```
+
+---
+
+# 6. Version 1: What the web app should include
+
+## Screen A — Welcome
+
+Inspired by the first screen in your image.
+
+**Content:**
+
+- Ghost Translate logo and name.
+- A glowing translation symbol or Ghost Orb.
+- Headline:
+
+  > Your words.  
+  > Any language.
+
+- Supporting text:
+
+  > Translate, listen, and communicate with confidence.
+
+- **Start translating** button.
+
+For the first version, this can appear on a user’s first visit, with a way to skip it. No sign-in screen is needed yet.
+
+---
+
+## Screen B — Home
+
+Inspired by the middle screen.
+
+**Content:**
+
+- Greeting:
+
+  > Welcome to Ghost Translate
+
+- A clear **Translate text** action.
+- Shortcuts for:
+  - Type and translate.
+  - Speak to enter text, where supported.
+- Recent translations.
+- A small privacy explanation.
+
+### Later, not in version 1
+
+Show camera translation and live conversation only if they are clearly marked **Coming later**. Better still, leave them out until they are ready.
+
+---
+
+## Screen C — Translate
+
+Inspired by the third screen.
+
+**Content:**
+
+1. Back button.
+2. Screen title: **Translate**.
+3. Ghost Orb.
+4. Source language selector.
+5. Swap languages button.
+6. Target language selector.
+7. Text input.
+8. Translate button.
+9. Translation result.
+10. Copy result button.
+11. Listen buttons, if supported.
+12. Microphone button, if supported.
+
+### Example
+
+```text
+From: English          To: French
+
+Hello, how are you?
+
+[ Translate ]
+
+Bonjour, comment allez-vous ?
+
+[ Copy ] [ Listen ]
+```
+
+The translation must come from the configured service—not a hard-coded example.
+
+---
+
+# 7. Features and behavior
+
+## A. Text translation
+
+The user can:
+
+- Enter text.
+- Choose source and target languages.
+- Press **Translate**.
+- See a loading state.
+- Read the result.
+- Copy it.
+
+### Important behavior
+
+- Prevent empty submissions.
+- Set a documented text length limit.
+- Explain when the provider is unavailable.
+- Show a useful error if the API key is missing.
+- Do not invent a translation when the service fails.
+- Prevent accidental repeated requests while one is in progress.
+
+---
+
+## B. Languages
+
+For version one, use a practical list such as:
+
+- English
+- French
+- Spanish
+- German
+- Italian
+- Portuguese
+- Japanese
+- Korean
+- Chinese
+- Dutch
+- Polish
+- Ukrainian
+
+**Important:** The actual languages and codes must match what the selected translation provider supports. If we want Filipino or another language, check provider support first rather than promising it.
+
+I’d start the app with:
+
+```text
+From: English
+To: French
+```
+
+That’s useful for your French journey too, mate.
+
+---
+
+## C. Swap languages
+
+The swap button should:
+
+- Exchange the source and target languages.
+- If a translated result exists, move it into the input field for convenience.
+- Handle unsupported combinations gracefully.
+
+---
+
+## D. Voice input
+
+Use the browser’s speech recognition feature **only when it is available**.
+
+- Request microphone permission only when the user taps the microphone.
+- Show a clear listening state.
+- Allow the user to stop.
+- Show a helpful message if permission is denied.
+- If the browser doesn’t support it, hide or disable the button and explain why.
+
+**Note:** Browser support varies. Voice recognition may use services provided by the browser; it should not be presented as guaranteed offline or private.
+
+---
+
+## E. Listen to text
+
+Use the browser’s text-to-speech feature where supported.
+
+- Let users play the original text.
+- Let users play the translation.
+- Select a suitable voice when one is available.
+- If the device has no matching voice, show a clear message or use a documented fallback.
+
+---
+
+## F. Translation history
+
+For version one, store history **locally on the device**.
+
+Each item can include:
+
+- Original text.
+- Translated text.
+- Source language.
+- Target language.
+- Date and time.
+
+Users can:
+
+- Open a previous translation.
+- Delete one item.
+- Clear all history.
+
+Make it clear that local history can be lost if browser data is cleared and does not sync between devices.
+
+---
+
+# 8. Technology plan
+
+Here’s a practical stack for the web app:
+
+| Part | Suggested choice |
+|---|---|
+| Frontend | React + TypeScript |
+| Build tool | Vite |
+| Styling | CSS with reusable design tokens |
+| Backend | Node.js + Express |
+| Translation | A server-side translation provider adapter |
+| Initial provider | DeepL API, configured by environment variable |
+| Local history | Browser local storage |
+| Tests | Unit tests plus browser-based smoke tests |
+| CI | GitHub Actions |
+
+### Why use a backend?
+
+The translation API key must stay on the server:
+
+```text
+User's browser
+     ↓
+Ghost Translate backend
+     ↓
+Translation provider
+     ↓
+Ghost Translate backend
+     ↓
+User's browser
+```
+
+**Never put the provider’s secret key in frontend code.**
+
+### Provider choice
+
+DeepL is a starting recommendation, not a requirement. Before connecting it, check:
+
+- Supported languages.
+- Usage limits.
+- Pricing and available plans.
+- Data handling terms.
+- Whether it supports the language pairs you want.
+
+The app should be structured so we can change providers later without rebuilding the interface.
+
+### Deployment
+
+For production, the backend can serve the built frontend and the `/api` endpoints from the same origin. The repository should include deployment instructions, but we can choose the hosting provider after the app is working.
+
+---
+
+# 9. Suggested repository structure
+
+```text
+ghost-translate/
+│
+├── client/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── GhostOrb.tsx
+│   │   │   ├── LanguageSelector.tsx
+│   │   │   ├── TranslationForm.tsx
+│   │   │   └── HistoryList.tsx
+│   │   │
+│   │   ├── pages/
+│   │   │   ├── WelcomePage.tsx
+│   │   │   ├── HomePage.tsx
+│   │   │   └── TranslatePage.tsx
+│   │   │
+│   │   ├── services/
+│   │   │   ├── api.ts
+│   │   │   ├── speech.ts
+│   │   │   └── history.ts
+│   │   │
+│   │   ├── styles/
+│   │   │   └── tokens.css
+│   │   │
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   │
+│   └── index.html
+│
+├── server/
+│   ├── src/
+│   │   ├── routes/
+│   │   │   └── translate.ts
+│   │   ├── providers/
+│   │   │   ├── translationProvider.ts
+│   │   │   └── deeplProvider.ts
+│   │   └── index.ts
+│   │
+│   └── tests/
+│
+├── tests/
+│   └── browser/
+│
+├── .github/
+│   └── workflows/
+│
+├── .env.example
+├── .gitignore
+├── package.json
+├── README.md
+└── DESIGN.md
+```
+
+The coding agent can adjust this structure if it finds a cleaner setup. The important part is keeping the **UI, server, provider, and tests clearly separated**.
+
+---
+
+# 10. API and security requirements
+
+The backend should expose a translation endpoint such as:
+
+```text
+POST /api/translate
+```
+
+### Example request
+
+```json
+{
+  "text": "Hello, how are you?",
+  "sourceLanguage": "EN",
+  "targetLanguage": "FR"
+}
+```
+
+### Example response
+
+```json
+{
+  "translatedText": "Bonjour, comment allez-vous ?",
+  "sourceLanguage": "EN",
+  "targetLanguage": "FR"
+}
+```
+
+These are examples of the API shape—not a promise that every provider returns identical wording.
+
+### Backend requirements
+
+- Validate request body and language codes.
+- Enforce request and text-size limits.
+- Add a timeout for provider requests.
+- Handle provider errors without exposing secrets.
+- Avoid logging submitted text by default.
+- Keep the API key server-side.
+- Return clear, safe error messages.
+- Add basic rate limiting to reduce abuse.
+
+**Important for launch:** Basic rate limiting alone may not be enough to protect a public translation API from abuse or unexpected provider charges. Before publishing widely, review hosting, provider quotas, monitoring, and stronger access controls.
+
+---
+
+# 11. Testing checklist
+
+Before calling version one complete:
+
+### Translation
+
+- [ ] Valid text translates with a configured provider.
+- [ ] Empty text is rejected.
+- [ ] Unsupported languages are handled.
+- [ ] Missing API key shows a useful setup error.
+- [ ] Provider failure shows an error, not a fake translation.
+- [ ] Repeated submissions don’t create accidental duplicate requests.
+
+### Voice
+
+- [ ] Microphone permission is requested only after user action.
+- [ ] Unsupported browsers show the right message.
+- [ ] Denied microphone access is handled.
+- [ ] Text-to-speech controls work where supported.
+
+### History
+
+- [ ] A completed translation is saved locally.
+- [ ] History remains after refreshing.
+- [ ] Individual items can be removed.
+- [ ] Clear all works.
+- [ ] No history sync is claimed.
+
+### Design and accessibility
+
+- [ ] Phone layout works without horizontal scrolling.
+- [ ] Tablet layout works.
+- [ ] Desktop layout works.
+- [ ] Buttons are usable with keyboard and touch.
+- [ ] Focus states are visible.
+- [ ] Text has readable contrast.
+- [ ] Reduced-motion settings are respected.
+- [ ] Loading, empty, success, and error states are designed.
+
+### Security and setup
+
+- [ ] No real API key is committed.
+- [ ] `.env.example` contains placeholders only.
+- [ ] README explains how to run the app.
+- [ ] README explains how to configure the provider.
+- [ ] Automated checks run in GitHub Actions.
+- [ ] The agent states which tests actually ran and which did not.
+
+---
+
+# 12. Ready-to-paste Ghost Code build prompt
+
+Once the repo and Project are ready:
+
+1. Open **Ghost Code** from the sidebar.
+2. Start a new session in the **Ghost Translate** Project.
+3. In the **+ menu**, choose **App type → Web app**.
+4. Select the **GhostChatDev/ghost-translate** repository before your first message.
+5. Select **Ghost Coded**. If you want the closest visual match, turn on its **Best coding** switch.
+6. Attach the reference photo with **+ → Add files or photos**.
+7. Set a task budget you’re comfortable with.
+8. Paste this:
+
+```text
+Build version 1 of Ghost Translate in this repository.
+
+IMPORTANT
+- Work only in GhostChatDev/ghost-translate.
+- Use the attached image as visual inspiration.
+- Give the app its own Ghost Translate branding; do not copy the
+  reference app's name, logo, or exact identity.
+- Follow the instructions in the Ghost Translate Project.
+- Build a functional web app, not just a static mockup.
+- Do not commit directly to main. Work on your Ghost Code branch and
+  open a draft pull request.
+
+PRODUCT
+Ghost Translate is a mobile-first translation app. Version 1 focuses
+on reliable text translation and a premium interface.
+
+VISUAL DIRECTION
+The reference image has deep navy backgrounds, soft blue light,
+rounded glass-like panels, clean white text, and a translation screen
+with a glowing central visual.
+
+Create an original Ghost Translate design with:
+- Deep navy and black background.
+- Controlled blue and cyan light.
+- A subtle central Ghost Orb.
+- Large, readable typography.
+- Rounded controls and panels.
+- A polished mobile layout that also adapts to tablet and desktop.
+- Clear loading, empty, success, and error states.
+- Reduced-motion support.
+
+Avoid copying the reference app's branding. Do not sacrifice readability
+for glow, blur, or decoration.
+
+BUILD THESE SCREENS
+1. A simple first-visit welcome screen with a Start translating button.
+2. A home screen with a translate action and recent local history.
+3. A translation screen with:
+   - Source and target language selectors.
+   - Language swap.
+   - Text input.
+   - Translate button.
+   - Result area.
+   - Copy button.
+   - Browser-based speech input when supported.
+   - Browser-based text-to-speech when supported.
+
+FUNCTIONAL REQUIREMENTS
+- Translation must use a real provider through a backend endpoint.
+- Use DeepL as the initial provider adapter if practical.
+- Keep the translation provider modular so it can be replaced later.
+- Keep the API key on the server, never in the frontend or Git.
+- If no API key is configured, explain how to configure it.
+- Do not fabricate translations or claim mock results are real.
+- Match supported language codes to the configured provider.
+- Default to English → French.
+- Save completed translation history locally on the device.
+- Allow deleting individual history entries and clearing all history.
+- Tell users that their text is sent to the configured translation
+  service and that history is stored locally.
+- Request microphone access only after the user taps the mic.
+- Handle unsupported speech features and denied permissions clearly.
+- Do not add unfinished account, camera, or live-conversation features
+  as if they already work.
+
+TECHNICAL DIRECTION
+- React, TypeScript, and Vite for the frontend.
+- Node.js and Express for the backend.
+- The production server should serve the built frontend and API from
+  the same origin.
+- Use .env.example with placeholders, and ensure real environment files
+  and secrets are ignored.
+- Validate input and supported language pairs.
+- Set a documented request and text-size limit.
+- Add a provider timeout and basic rate limiting.
+- Avoid logging translation text or exposing provider error details.
+- Do not introduce unnecessary paid services.
+
+TESTING AND DOCUMENTATION
+- Add unit tests for important logic and API validation.
+- Add browser smoke tests for the main user flow using a controlled
+  provider stub; label stubbed tests honestly.
+- If real provider credentials are not available, do not claim that a
+  live translation was tested.
+- Add GitHub Actions checks for install, tests, and build.
+- Include README instructions for local setup, environment variables,
+  testing, deployment assumptions, privacy
