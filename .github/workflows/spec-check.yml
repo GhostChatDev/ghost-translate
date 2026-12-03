@@ -1,0 +1,97 @@
+name: Spec Check
+# Spec-driven development (references/spec-driven/README.md, after GitHub's Spec Kit): every specs/<NNN>-<name>/
+# spec.md is complete, has no open question once there is a plan or tasks, and every requirement has a task.
+# The script lives in this file on purpose: a .js or .mjs file anywhere else makes Ghost Screenshots treat the
+# template as a website.
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  specs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Specs are complete, clarified and covered by tasks (and each rule is proven to fail)
+        run: |
+          node --input-type=module <<'GHOST_SPEC'
+          import { readFileSync, existsSync, readdirSync, mkdtempSync, cpSync, writeFileSync } from "node:fs";
+          import { tmpdir } from "node:os";
+          import path from "node:path";
+
+          function check(dir) {
+            const p = [], file = (f) => path.join(dir, f);
+            if (!existsSync(file("spec.md"))) return [`${dir}: no spec.md`];
+            const spec = readFileSync(file("spec.md"), "utf8");
+            for (const h of ["## User stories", "## Requirements", "## Success criteria"]) if (!spec.includes(`\n${h}\n`)) p.push(`spec.md: missing section "${h}"`);
+            const stories = [...spec.matchAll(/^### User story (\d+): .+\((P\d+)\)\s*$/gm)].map((m) => Number(m[1]));
+            if (!stories.length) p.push('spec.md: no "### User story 1: <title> (P1)"');
+            const blocks = spec.split(/^### /m).filter((b) => /^User story \d+/.test(b));
+            for (const b of blocks) {
+              const n = b.match(/^User story (\d+)/)[1];
+              if (!/\*\*Given\*\* .+, \*\*When\*\* .+, \*\*Then\*\* .+/.test(b)) p.push(`spec.md: user story ${n} has no "**Given** ..., **When** ..., **Then** ..." scenario`);
+            }
+            const ids = (re) => [...spec.matchAll(re)].map((m) => m[1]);
+            const frs = ids(/\*\*(FR-\d{3})\*\*:/g), scs = ids(/\*\*(SC-\d{3})\*\*:/g);
+            if (!frs.length) p.push("spec.md: no requirements (**FR-001**: ...)");
+            if (!scs.length) p.push("spec.md: no success criteria (**SC-001**: ...)");
+            for (const id of [...frs, ...scs]) if ([...frs, ...scs].filter((x) => x === id).length > 1) p.push(`spec.md: ${id} is used twice`);
+            const later = ["plan.md", "tasks.md"].filter((f) => existsSync(file(f)));
+            if (later.length && spec.includes("[NEEDS CLARIFICATION")) p.push(`spec.md: ${later.join(" and ")} exist but the spec still has [NEEDS CLARIFICATION]: ask the person first`);
+            if (existsSync(file("tasks.md"))) {
+              const tasks = readFileSync(file("tasks.md"), "utf8");
+              const lines = tasks.split("\n").filter((l) => /^- \[[ xX]\]/.test(l));
+              if (!lines.length) p.push("tasks.md: no tasks (- [ ] T001 ...)");
+              const tids = [];
+              for (const l of lines) {
+                const m = l.match(/^- \[[ xX]\] (T\d{3}) (.+)$/);
+                if (!m) { p.push(`tasks.md: "${l.slice(0, 60)}" is not "- [ ] T### ..."`); continue; }
+                tids.push(m[1]);
+                for (const s of m[2].matchAll(/\[US(\d+)\]/g)) if (!stories.includes(Number(s[1]))) p.push(`tasks.md: ${m[1]} names US${s[1]}, which is not a user story in spec.md`);
+              }
+              for (const t of new Set(tids)) if (tids.filter((x) => x === t).length > 1) p.push(`tasks.md: ${t} is used twice`);
+              for (const fr of frs) if (!tasks.includes(fr)) p.push(`tasks.md: no task delivers ${fr}`);
+            }
+            return p.map((x) => `${dir}/${x}`);
+          }
+
+          // 1. The real specs and the example.
+          const dirs = [...(existsSync("specs") ? readdirSync("specs", { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `specs/${d.name}`) : []),
+            "references/spec-driven/example"];
+          let fails = 0;
+          for (const d of dirs) {
+            if (d.startsWith("specs/") && !/^specs\/\d{3}-[a-z0-9-]+$/.test(d)) { console.log(`::error::${d}: name a feature folder specs/<NNN>-<short-name>`); fails++; }
+            const p = check(d);
+            for (const x of p) console.log(`::error::${x}`);
+            fails += p.length;
+            if (!p.length) console.log(`OK: ${d}`);
+          }
+          // 2. Each rule must catch its break (a copy of the example, broken one way).
+          const ex = "references/spec-driven/example";
+          const breaks = [
+            ["an open question with tasks written", (d) => { const f = path.join(d, "spec.md"); writeFileSync(f, readFileSync(f, "utf8").replace("## Assumptions", "- **FR-005**: Lists MUST sync to [NEEDS CLARIFICATION: an account or a file?]\n\n## Assumptions")); }, "NEEDS CLARIFICATION"],
+            ["a requirement no task delivers", (d) => { const f = path.join(d, "spec.md"); writeFileSync(f, readFileSync(f, "utf8").replace("## Success criteria", "- **FR-005**: The app MUST print a recipe.\n\n## Success criteria")); }, "no task delivers FR-005"],
+            ["a task for a story that does not exist", (d) => { const f = path.join(d, "tasks.md"); writeFileSync(f, readFileSync(f, "utf8").replace("T006 [US2]", "T006 [US9]")); }, "US9"],
+            ["a story with no Given/When/Then", (d) => { const f = path.join(d, "spec.md"); writeFileSync(f, readFileSync(f, "utf8").replace(/1\. \*\*Given\*\* a saved recipe, \*\*When\*\* the cook taps Saved.*\n2\. \*\*Given\*\* the Undo.*\n/, "")); }, "user story 2 has no"],
+            ["the same task id twice", (d) => { const f = path.join(d, "tasks.md"); writeFileSync(f, readFileSync(f, "utf8").replace("T005 [US2]", "T004 [US2]")); }, "T004 is used twice"],
+          ];
+          for (const [name, brk, must] of breaks) {
+            const d = mkdtempSync(path.join(tmpdir(), "spec-"));
+            cpSync(ex, d, { recursive: true });
+            const before = ["spec.md", "tasks.md"].map((f) => readFileSync(path.join(d, f), "utf8")).join();
+            brk(d);
+            if (["spec.md", "tasks.md"].map((f) => readFileSync(path.join(d, f), "utf8")).join() === before) { console.log(`::error::break "${name}" changed nothing: fix the test`); fails++; continue; }
+            const caught = check(d).some((x) => x.includes(must));
+            console.log(`${caught ? "OK" : "::error::"} break "${name}" ${caught ? "caught" : "NOT caught"}`);
+            if (!caught) fails++;
+          }
+          console.log(fails ? `\n${fails} problem(s)` : `\nAll specs pass; all ${breaks.length} breaks caught.`);
+          process.exit(fails ? 1 : 0);
+          GHOST_SPEC
