@@ -4,17 +4,19 @@ import { addEntry, clearHistory, defaultStore, readHistory, removeEntry, type Hi
 import { readFavorites, toggleFavorite } from './favorites';
 import type { Phrase } from './phrasebook';
 import { GhostLogo } from './components/GhostLogo';
-import { BookIcon, ClockIcon, TranslateIcon } from './components/icons';
+import { CameraIcon, TranslateIcon, UserIcon } from './components/icons';
 import { TranslateScreen } from './screens/Translate';
 import { PhrasebookScreen } from './screens/Phrasebook';
 import { HistoryScreen } from './screens/History';
+import { CameraScreen } from './screens/Camera';
+import { ProfileScreen } from './screens/Profile';
 
-type Screen = 'translate' | 'phrasebook' | 'favorites' | 'history';
+type Screen = 'translate' | 'phrasebook' | 'favorites' | 'history' | 'camera' | 'profile';
 const STORE = defaultStore();
 
 function currentScreen(): Screen {
   const page = window.location.hash.slice(1);
-  return page === 'history' || page === 'phrasebook' || page === 'favorites' ? page : 'translate';
+  return page === 'history' || page === 'phrasebook' || page === 'favorites' || page === 'camera' || page === 'profile' ? page : 'translate';
 }
 
 export function App() {
@@ -23,7 +25,7 @@ export function App() {
   const [languages, setLanguages] = useState<Language[]>([]);
   const [history, setHistory] = useState<HistoryEntry[]>(() => readHistory(STORE));
   const [favorites, setFavorites] = useState<string[]>(() => readFavorites(STORE));
-  const [draft, setDraft] = useState({ text: '', sourceLang: 'EN', targetLang: 'FR' });
+  const [draft, setDraft] = useState({ text: '', sourceLang: 'EN', targetLang: 'ES' });
   const [result, setResult] = useState<TranslateResult | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -68,7 +70,7 @@ export function App() {
   }, [health]);
 
   function usePhrase(phrase: Phrase) {
-    const next = { text: phrase.english, sourceLang: 'EN', targetLang: 'FR' };
+    const next = { text: phrase.english, sourceLang: 'EN', targetLang: 'ES' };
     setDraft(next); setResult(null); navigate('translate');
     void runTranslation(next.text, next.sourceLang, next.targetLang);
   }
@@ -86,15 +88,16 @@ export function App() {
         <span className={health?.configured ? 'service-status is-online' : 'service-status'}><i />{health?.configured ? 'Ready' : 'Offline'}</span>
       </header>
       <main className="app-main">
-        {screen === 'translate' ? <TranslateScreen languages={languages} health={health} draft={draft} result={result} error={error} loading={loading} favorites={favorites} onDraftChange={setDraft} onTranslate={runTranslation} onClear={() => { requestId.current += 1; setDraft({ ...draft, text: '' }); setResult(null); setError(''); setLoading(false); }} onShowFavorites={() => navigate('favorites')} /> : null}
+        {screen === 'translate' ? <TranslateScreen languages={languages} health={health} draft={draft} result={result} error={error} loading={loading} onDraftChange={setDraft} onTranslate={runTranslation} onClear={() => { requestId.current += 1; setDraft({ ...draft, text: '' }); setResult(null); setError(''); setLoading(false); }} onOpenHistory={() => navigate('history')} onOpenCamera={() => navigate('camera')} /> : null}
         {screen === 'phrasebook' || screen === 'favorites' ? <PhrasebookScreen languages={languages} favorites={favorites} onlyFavorites={screen === 'favorites'} onToggleFavorite={(id) => setFavorites(toggleFavorite(STORE, id))} onUse={usePhrase} /> : null}
         {screen === 'history' ? <HistoryScreen languages={languages} history={history} onOpen={openHistory} onDelete={(id) => setHistory(removeEntry(STORE, id))} onClear={() => setHistory(clearHistory(STORE))} onStart={() => navigate('translate')} /> : null}
+        {screen === 'camera' ? <CameraScreen onBack={() => navigate('translate')} /> : null}
+        {screen === 'profile' ? <ProfileScreen health={health} entryCount={history.length} favoriteCount={favorites.length} onOpenHistory={() => navigate('history')} onOpenPhrasebook={() => navigate('phrasebook')} /> : null}
       </main>
-      <footer className="privacy-footer"><span>Private by design</span><span>History stays on this device</span></footer>
       <nav className="bottom-nav" aria-label="Main navigation">
-        <button type="button" className={screen === 'translate' ? 'is-active' : ''} onClick={() => navigate('translate')}><TranslateIcon /><span>Translate</span></button>
-        <button type="button" className={screen === 'phrasebook' || screen === 'favorites' ? 'is-active' : ''} onClick={() => navigate('phrasebook')}><BookIcon /><span>Phrasebook</span></button>
-        <button type="button" className={screen === 'history' ? 'is-active' : ''} onClick={() => navigate('history')}><ClockIcon /><span>History</span></button>
+        <button type="button" className={screen === 'translate' ? 'is-active' : ''} onClick={() => navigate('translate')} aria-current={screen === 'translate' ? 'page' : undefined}><TranslateIcon /><span>Translate</span></button>
+        <button type="button" className={screen === 'camera' ? 'is-active' : ''} onClick={() => navigate('camera')} aria-current={screen === 'camera' ? 'page' : undefined}><CameraIcon /><span>Camera</span></button>
+        <button type="button" className={screen === 'profile' ? 'is-active' : ''} onClick={() => navigate('profile')} aria-current={screen === 'profile' ? 'page' : undefined}><UserIcon /><span>Profile</span></button>
       </nav>
     </div>
   );
