@@ -17,7 +17,7 @@ function currentScreen(): Screen {
   return page === 'history' || page === 'phrasebook' || page === 'favorites' ? page : 'translate';
 }
 
-export default function App() {
+export function App() {
   const [screen, setScreen] = useState<Screen>(currentScreen);
   const [health, setHealth] = useState<HealthInfo | null>(null);
   const [languages, setLanguages] = useState<Language[]>([]);
