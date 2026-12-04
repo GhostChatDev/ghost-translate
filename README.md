@@ -32,3 +32,24 @@ A project that wants 3D models made in Blender opts in by selecting **Blender as
 
 ---
 <img src="https://ghostchat.tech/icons/ghost-code-dev.png" width="20" height="20" alt="" align="top"> Built by [Ghost Code Dev](https://ghostchat.tech)
+
+## Deploying on Vercel
+
+Ghost Translate deploys on Vercel out of the box:
+
+- **Build command:** `npm run build` (outputs the Vite client to `dist/`)
+- **Output directory:** `dist`
+- **Serverless API functions:** `api/index.ts`, `api/health.ts`, `api/languages.ts`, and `api/translate.ts` expose the Express API routes (`/api/health`, `/api/languages`, `/api/translate`) on the server only.
+
+### Vercel Environment Variables
+
+Add these environment variables in **Vercel → Project Settings → Environment Variables** (never prefix the API key with `VITE_`):
+
+| Variable Name | Required | Default | Description |
+|---|---|---|---|
+| `DEEPL_API_KEY` | **Yes** (for live translation) | *(none)* | Your DeepL API key (Free keys end in `:fx`). Kept strictly server-side. |
+| `TRANSLATION_PROVIDER` | No | `deepl` | `deepl` for live DeepL translations, or `stub` for deterministic test previews. |
+| `DEEPL_API_URL` | No | *(auto from key)* | Optional override (`https://api-free.deepl.com` or `https://api.deepl.com`). |
+| `MAX_TEXT_LENGTH` | No | `1000` | Maximum characters accepted per translation request (`10`–`5000`). |
+| `TRANSLATION_TIMEOUT_MS` | No | `15000` | Provider request timeout in milliseconds (`1000`–`60000`). |
+

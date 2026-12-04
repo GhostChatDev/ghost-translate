@@ -1,5 +1,5 @@
 import { createApp } from '../server/app.js';
-import { loadConfig } from '../server/config.js';
+import { readConfig } from '../server/config.js';
 
 /**
  * Vercel Serverless Function entrypoint for the Express server.
@@ -7,7 +7,7 @@ import { loadConfig } from '../server/config.js';
  * MAX_TEXT_LENGTH, and TRANSLATION_TIMEOUT_MS on the server only.
  */
 const app = createApp({
-  config: loadConfig(process.env),
+  config: readConfig(process.env),
 });
 
 export default app;
