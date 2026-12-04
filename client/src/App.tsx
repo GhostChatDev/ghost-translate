@@ -56,7 +56,7 @@ export function App() {
     const id = ++requestId.current;
     setLoading(true); setError('');
     try {
-      const translated = await translate({ text: clean, sourceLang: source, targetLang: target, autoDetect });
+      const translated = await translate({ text: clean, sourceLang: autoDetect ? 'AUTO' : source, targetLang: target });
       if (id !== requestId.current) return;
       setResult(translated);
       setHistory(addEntry(STORE, { text: clean, translation: translated.text, sourceLang: translated.detectedSourceLang ?? source, targetLang: target, provider: translated.provider, live: translated.live }));
@@ -75,7 +75,7 @@ export function App() {
 
   function openHistory(entry: HistoryEntry) {
     setDraft({ text: entry.text, sourceLang: entry.sourceLang, targetLang: entry.targetLang });
-    setResult({ text: entry.translation, sourceLang: entry.sourceLang, targetLang: entry.targetLang, detectedSourceLang: entry.sourceLang, provider: entry.provider, live: entry.live });
+    setResult({ translation: entry.translation, text: entry.translation, sourceLang: entry.sourceLang, targetLang: entry.targetLang, detectedSourceLang: entry.sourceLang, provider: entry.provider, live: entry.live, characters: entry.text.length });
     navigate('translate');
   }
 

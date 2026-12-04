@@ -12,6 +12,8 @@ export interface Language {
 
 export interface TranslateResult {
   translation: string;
+  /** Alias used by the conversation card. */
+  text: string;
   sourceLang: string;
   targetLang: string;
   detectedSourceLang?: string;
@@ -26,6 +28,8 @@ export interface HealthInfo {
   live: boolean;
   maxTextLength: number;
   languageCount: number;
+  /** False when the server has no provider key: the UI explains it honestly. */
+  configured: boolean;
 }
 
 /** Offline fallback limit; the server sends the real one. */
@@ -103,6 +107,7 @@ export async function fetchHealth(): Promise<HealthInfo> {
     live: body.live === true,
     maxTextLength: typeof max === 'number' && max > 0 ? max : FALLBACK_MAX_TEXT_LENGTH,
     languageCount: typeof body.languageCount === 'number' ? body.languageCount : 0,
+    configured: typeof body.configured === 'boolean' ? body.configured : body.live === true,
   };
 }
 
@@ -129,6 +134,7 @@ export async function translate(input: {
   }
   return {
     translation,
+    text: translation,
     sourceLang: stringField(body, 'sourceLang') ?? input.sourceLang,
     targetLang: stringField(body, 'targetLang') ?? input.targetLang,
     detectedSourceLang: stringField(body, 'detectedSourceLang'),

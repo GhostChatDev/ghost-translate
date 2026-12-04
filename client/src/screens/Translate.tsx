@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { HealthInfo, Language, TranslateResult } from '../api';
 import { flagFor, languageFor, regionFor, speechLocale } from '../language';
 import { startListening, speak, stopSpeaking, type ListeningHandles } from '../speech';
-import { BookIcon, CheckIcon, ChevronIcon, ClearIcon, CopyIcon, GlobeIcon, MicIcon, SpeakerIcon, StarIcon, StopIcon, SwapIcon } from '../components/icons';
+import { CheckIcon, ChevronIcon, ClearIcon, CopyIcon, GlobeIcon, MicIcon, SpeakerIcon, StarIcon, StopIcon, SwapIcon } from '../components/icons';
 
 type Draft = { text: string; sourceLang: string; targetLang: string };
 type Mode = 'voice' | 'text' | 'phrasebook';
