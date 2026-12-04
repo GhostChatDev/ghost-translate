@@ -8,22 +8,23 @@ The reference photo (deep navy/black background, soft blue and cyan glow, rounde
 
 Calm, quiet, premium. Dark like a night sky, glowing like a screen in a dark room. Text is the hero: never let glow, blur or decoration compete with the words being read.
 
-## Colour tokens (`client/src/styles/tokens.css`)
+## Colour tokens (all defined once at the top of `client/src/styles.css`)
 
 | Token | Value | Use |
 |---|---|---|
-| `--bg` | `#070b18` | Page background (near-black navy) |
-| `--bg-2` | `#0b1226` | Gradient stop / app shell |
-| `--surface` | `rgba(20, 30, 56, 0.72)` | Glass panel fill |
-| `--surface-solid` | `#111a30` | Solid panels (inputs, rows) |
-| `--border` | `rgba(148, 178, 255, 0.18)` | Hairline borders |
-| `--border-strong` | `rgba(148, 178, 255, 0.34)` | Hover / focus border |
-| `--text` | `#f2f6ff` | Primary text (contrast ≥ 13:1 on `--bg`) |
-| `--muted` | `#a8b6d8` | Secondary text (≈ 7:1) |
-| `--accent` | `#4d8dff` | Primary actions, focus ring |
-| `--accent-2` | `#4fe3f0` | Cyan glow, orb highlight |
-| `--success` | `#4ade9b` | Success state |
-| `--danger` | `#ff6b81` | Errors, destructive actions |
+| `--bg` | `#060a16` | Page background (near-black navy) |
+| `--bg-deep` | `#03050d` | Gradient stop behind the shell |
+| `--surface` | `rgba(17, 26, 47, 0.72)` | Glass panel fill |
+| `--surface-2` | `#16203a` | Solid panels (inputs, rows) |
+| `--border` | `#24314f` | Hairline borders |
+| `--border-soft` | `rgba(120, 160, 255, 0.16)` | Hover / focus border |
+| `--text` | `#eef3ff` | Primary text (contrast ≥ 13:1 on `--bg`) |
+| `--muted` | `#9aa8c7` | Secondary text (≈ 7:1) |
+| `--accent` | `#5b8cff` | Primary actions, focus ring |
+| `--cyan` | `#3de0ff` | Cyan glow, orb highlight |
+| `--success` | `#4ade80` | Success state |
+| `--danger` | `#ff7a8a` | Errors, destructive actions |
+| `--warn` | `#ffd166` | Provider / offline notices |
 
 Glow is one blurred radial behind the orb and one soft shadow on the primary button — not on every panel. Blur on panels is `backdrop-filter: blur(14px)` at most, and panels fall back to `--surface-solid` where the filter is unsupported.
 
@@ -37,8 +38,9 @@ Glow is one blurred radial behind the orb and one soft shadow on the primary but
 ## Space, shape, motion
 
 - Spacing steps: 4, 8, 12, 16, 24, 32, 48 px only.
-- Radii: `--radius-lg: 24px` for cards, `--radius-md: 14px` for inputs and buttons, `--radius-full` for pills. One card radius everywhere.
+- Radii: `--radius-xl: 28px` for cards, `--radius-lg: 22px` for panels, `--radius-md: 16px` for inputs and buttons, `--radius-pill` for pills. One card radius everywhere.
 - Motion: 150–220 ms ease-out for hover/press; the orb pulses gently (3.6 s loop) only in idle; a brighter flash on success. `prefers-reduced-motion: reduce` removes the pulse, the flash and all transitions.
+- Focus ring: `--focus`, a 3 px `rgba(61, 224, 255, 0.55)` ring, on every `:focus-visible`.
 
 ## Components
 
