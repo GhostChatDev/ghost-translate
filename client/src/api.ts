@@ -115,12 +115,12 @@ export async function translate(input: {
   text: string;
   sourceLang: string;
   targetLang: string;
+  autoDetect?: boolean;
   signal?: AbortSignal;
 }): Promise<TranslateResult> {
   const body = await request('/api/translate', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    // signal: a second tap or "Stop listening" can cancel a slow request.
     signal: input.signal,
     body: JSON.stringify({
       text: input.text,

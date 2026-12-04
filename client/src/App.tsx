@@ -56,7 +56,7 @@ export function App() {
     const id = ++requestId.current;
     setLoading(true); setError('');
     try {
-      const translated = await translate({ text: clean, sourceLang: autoDetect ? 'AUTO' : source, targetLang: target });
+      const translated = await translate({ text: clean, sourceLang: source, targetLang: target, autoDetect });
       if (id !== requestId.current) return;
       setResult(translated);
       setHistory(addEntry(STORE, { text: clean, translation: translated.text, sourceLang: translated.detectedSourceLang ?? source, targetLang: target, provider: translated.provider, live: translated.live }));
