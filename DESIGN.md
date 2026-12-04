@@ -23,13 +23,13 @@ Calm, quiet, professional. Dark like a night sky, but flat: one solid accent, wh
 | `--muted` | `#9aa8c7` | Secondary text (≈ 7:1) |
 | `--accent` | `#5b8cff` | Primary actions, focus ring |
 | `--accent-soft` | `rgba(91, 140, 255, 0.14)` | Accent wash behind chips and panels |
-| `--cyan` | `#5b8cff` | Kept as a token name only; points at the same blue accent (no neon) |
-| `--cyan-soft` | `rgba(91, 140, 255, 0.12)` | Same wash as `--accent-soft` |
+| `--cyan` | `#3de0ff` | Cyan glow, orb highlight |
+| `--cyan-soft` | `rgba(61, 224, 255, 0.12)` | Cyan wash on the focus ring and success card |
 | `--success` | `#4ade80` | Success state |
 | `--danger` | `#ff7a8a` | Errors, destructive actions |
 | `--warn` | `#ffd166` | Provider / offline notices |
 
-Glow is limited to one very soft shadow under the hero orb. The primary button is flat. Blur on panels is `backdrop-filter: blur(14px)` at most, and panels fall back to `--surface-2` where the filter is unsupported.
+Glow is one blurred radial behind the orb and one soft shadow on the primary button — not on every panel. Blur on panels is `backdrop-filter: blur(14px)` at most, and panels fall back to `--surface-2` where the filter is unsupported.
 
 ## Type
 
@@ -42,7 +42,7 @@ Glow is limited to one very soft shadow under the hero orb. The primary button i
 
 - Spacing steps: 4, 8, 12, 16, 24, 32, 48 px only.
 - Radii: `--radius-xl: 28px` for cards, `--radius-lg: 22px` for panels, `--radius-md: 16px` for inputs and buttons, `--radius-pill` for pills. One card radius everywhere.
-- Motion: 150–220 ms ease-out for hover/press. The orb is still: no pulse, no bob. `prefers-reduced-motion: reduce` removes all transitions.
+- Motion: 150–220 ms ease-out for hover/press; the orb pulses gently (3.6 s loop) only in idle; a brighter flash on success. `prefers-reduced-motion: reduce` removes the pulse, the flash and all transitions.
 - Focus ring: `--focus`, a 3 px `rgba(61, 224, 255, 0.55)` ring, on every `:focus-visible`.
 
 ## Components
