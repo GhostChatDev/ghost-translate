@@ -18,9 +18,9 @@
 ## Purpose and scope
 
 - **Core purpose:** Reliable text translation with a calm, premium feel. Real translations only; never a made-up result.
-- **Primary journey:** Open the app → Welcome (first visit) → Home → Translate → choose languages → type or speak → Translate → read, copy or listen → history saved on the device, reopenable and deletable.
+- **Primary journey:** Open the app → Welcome (first visit) → Translate → choose languages (or Auto-Detect) → type, speak, or choose a travel phrase → Translate → read, copy or listen (including slower playback) → history saved on the device, reopenable, favouritable and deletable.
 - **Success looks like:** A person can translate English → French in three taps, the result comes from the configured provider, and the translation is still in history after a refresh.
-- **In scope now:** Welcome, Home (with recent local history and a privacy notice), Translate (language pickers, swap, text input, clear, translate, result, copy, listen, microphone where supported, loading/empty/success/error states), local history with delete one / clear all, provider adapter on the server.
+- **In scope now:** Welcome, Translate (language pills with flags, swap, Auto-Detect, Voice/Text/Phrasebook tabs, clear, translate, conversation cards, copy, normal and slow listen, microphone where supported, Favorites, loading/empty/success/error states), local Travel Phrasebook, local history with delete one / clear all, provider adapter on the server.
 - **Out of scope for version 1:** accounts and sign-in, cloud-synced history, camera translation, live conversation mode, offline packs, native apps, analytics.
 - **Open questions:** None blocking. Which hosting provider to deploy on is still open (see README deployment notes).
 
@@ -37,9 +37,9 @@
 
 - **Product behavior:** The app never invents a translation; a provider failure shows an error. Microphone permission is requested only after a tap on the microphone. History stays local.
 - **Scope boundaries:** Do not add sign-in, camera, live conversation, or "coming soon" buttons that look active.
-- **Compatibility:** Language codes follow the provider's documented set (DeepL). The default pair is English → French.
+- **Compatibility:** Language codes follow the provider's documented set (DeepL). The default pair is English → French. Auto-Detect uses the provider's source-language detection and never guesses locally.
 - **Content and tone:** Friendly and direct. No marketing claims about features that are not built.
-- **Brand or visual constraints:** Ghost Translate name, tagline, and the Ghost Orb. Never copy the reference app's name, logo, avatar or branding.
+- **Brand or visual constraints:** Ghost Translate name, tagline, and the original Ghost logo. Never copy the reference app's name, logo, avatar or branding.
 - **Technical or operational limits:** No new paid services without asking. Text limit 1000 characters, request body limit 16 kB, provider timeout 15 s, basic rate limiting.
 - **Approval required for:** Adding a paid service, changing the provider, changing the default language pair, or expanding scope.
 
@@ -47,4 +47,4 @@
 
 - `ghost-translate` (blueprint file in the repository root): product, design direction, API shape and testing checklist written by the project owner.
 - `DESIGN.md`: visual direction and tokens.
-- Reference image: described in the request (deep navy and black backgrounds, soft blue and cyan glow, rounded glass panels, white text, glowing orb). The image file itself was not delivered to this task, so the written description is the brief.
+- Reference direction: khaki page, aqua-teal panels and microphone controls, Ghost logo, language pills with flags and region subtitles, stacked conversation cards, Voice/Text/Phrasebook modes, and bottom navigation (Translate, Phrasebook, History).
