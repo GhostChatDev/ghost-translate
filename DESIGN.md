@@ -50,11 +50,11 @@ Glow is one blurred radial behind the orb and one soft shadow on the primary but
 | Component | Decision |
 |---|---|
 | App shell | Single column, max-width 720 px, centred; header with wordmark and tagline |
-| Ghost Orb | CSS sphere: layered radial gradients in `--accent`/`--accent-2`, one blurred halo. States: idle, thinking (pulse), success (flash), error (desaturated to `--danger`) |
-| Buttons | Primary: `--accent` fill, white text, full width on phones. Secondary/ghost: transparent with `--border`. Every one has hover, active, disabled and a `:focus-visible` ring (2 px `--accent-2`, 2 px offset) |
+| Ghost Orb | CSS sphere: layered radial gradients in `--accent`/`--cyan`, one blurred halo. States: idle, thinking (pulse), success (flash), error (desaturated to `--danger`) |
+| Buttons | Primary: `--accent` fill, white text, full width on phones. Secondary/ghost: transparent with `--border`. Every one has hover, active, disabled and a `:focus-visible` ring (2 px `--cyan`, 2 px offset) |
 | Panels | `--surface` + 1 px `--border` + `--radius-lg`; header row inside the panel for language pickers |
 | Language selectors | Native `<select>` styled to look like a pill; native menus keep keyboard and phone pickers working |
-| Textarea | `--surface-solid`, label above, character counter under it, clear button inside the field |
+| Textarea | `--surface-2`, label above, character counter under it, clear button inside the field |
 | Result card | Slightly lighter surface, uppercase small label, big readable text, copy and listen buttons as icon+text |
 | History row | Two-line: source text (muted, one line clamped) → target text (white); tap opens it in Translate; delete button per row; "Clear all" with a confirm step |
 | Notices | Small text with an info icon; the privacy notice is always visible on Home |
