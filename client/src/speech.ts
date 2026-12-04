@@ -129,7 +129,7 @@ export function speechOutputSupported(): boolean {
  * Read text aloud. Resolves when the browser finished, or rejects with a
  * message the person can read when no voice exists for the language.
  */
-export function speak(text: string, lang: string): Promise<void> {
+export function speak(text: string, lang: string, rate = 1): Promise<void> {
   return new Promise((resolve, reject) => {
     if (!speechOutputSupported()) {
       reject(new Error('This browser cannot read text aloud.'));
@@ -146,6 +146,7 @@ export function speak(text: string, lang: string): Promise<void> {
     const voice = voices.find((item) => item.lang.toLowerCase() === language) ?? voices.find((item) => item.lang.toLowerCase().startsWith(base));
     const utterance = new SpeechSynthesisUtterance(clean.slice(0, 3000));
     utterance.lang = lang;
+    utterance.rate = rate;
     if (voice) utterance.voice = voice;
     utterance.onend = () => resolve();
     utterance.onerror = (event) => {

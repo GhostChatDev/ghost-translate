@@ -1,220 +1,101 @@
-import { useCallback, useEffect, useState } from 'react';
-import {
-  FALLBACK_MAX_TEXT_LENGTH,
-  fetchHealth,
-  fetchLanguages,
-  type HealthInfo,
-  type Language,
-  type TranslateResult,
-} from './api';
-import {
-  addEntry,
-  clearHistory,
-  defaultStore,
-  readHistory,
-  removeEntry,
-  type HistoryEntry,
-} from './history';
-import { Orb } from './components/Orb';
-import { HomeScreen } from './screens/Home';
-import { HistoryScreen } from './screens/History';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { fetchHealth, fetchLanguages, translate, type HealthInfo, type Language, type TranslateResult } from './api';
+import { addEntry, clearHistory, defaultStore, readHistory, removeEntry, type HistoryEntry } from './history';
+import { readFavorites, toggleFavorite } from './favorites';
+import type { Phrase } from './phrasebook';
+import { GhostLogo } from './components/GhostLogo';
+import { BookIcon, ClockIcon, TranslateIcon } from './components/icons';
 import { TranslateScreen } from './screens/Translate';
-import { WelcomeScreen } from './screens/Welcome';
+import { PhrasebookScreen } from './screens/Phrasebook';
+import { HistoryScreen } from './screens/History';
 
-const WELCOME_KEY = 'ghost-translate.welcomed.v1';
-const DEFAULT_SOURCE = 'EN';
-const DEFAULT_TARGET = 'FR';
+type Screen = 'translate' | 'phrasebook' | 'favorites' | 'history';
+const STORE = defaultStore();
 
-export interface Draft {
-  text: string;
-  sourceLang: string;
-  targetLang: string;
+function currentScreen(): Screen {
+  const page = window.location.hash.slice(1);
+  return page === 'history' || page === 'phrasebook' || page === 'favorites' ? page : 'translate';
 }
 
-type Screen = 'home' | 'translate' | 'history';
-
-const NAV: Array<{ id: Screen; label: string }> = [
-  { id: 'home', label: 'Home' },
-  { id: 'translate', label: 'Translate' },
-  { id: 'history', label: 'History' },
-];
-
-/** Used until the server's list arrives, and if it never does. */
-const FALLBACK_LANGUAGES: Language[] = [
-  { code: 'EN', label: 'English', native: 'English', targetCode: 'EN-US' },
-  { code: 'FR', label: 'French', native: 'français' },
-  { code: 'ES', label: 'Spanish', native: 'español' },
-  { code: 'DE', label: 'German', native: 'Deutsch' },
-];
-
-/** English → French when both exist, otherwise the first two on the list. */
-function pickPair(languages: Language[]): { sourceLang: string; targetLang: string } {
-  const codes = new Set(languages.map((item) => item.code));
-  const sourceLang = codes.has(DEFAULT_SOURCE) ? DEFAULT_SOURCE : languages[0]?.code ?? DEFAULT_SOURCE;
-  const targetLang = codes.has(DEFAULT_TARGET)
-    ? DEFAULT_TARGET
-    : languages.find((item) => item.code !== sourceLang)?.code ?? DEFAULT_TARGET;
-  return { sourceLang, targetLang };
-}
-
-export function App() {
-  const [store] = useState(defaultStore);
-  const [welcomed, setWelcomed] = useState(() => store.getItem(WELCOME_KEY) === '1');
-  const [screen, setScreen] = useState<Screen>('home');
-  const [languages, setLanguages] = useState<Language[]>(FALLBACK_LANGUAGES);
-  const [maxTextLength, setMaxTextLength] = useState(FALLBACK_MAX_TEXT_LENGTH);
+export default function App() {
+  const [screen, setScreen] = useState<Screen>(currentScreen);
   const [health, setHealth] = useState<HealthInfo | null>(null);
-  const [history, setHistory] = useState<HistoryEntry[]>(() => readHistory(store));
-  const [draft, setDraft] = useState<Draft>({ text: '', ...pickPair(FALLBACK_LANGUAGES) });
+  const [languages, setLanguages] = useState<Language[]>([]);
+  const [history, setHistory] = useState<HistoryEntry[]>(() => readHistory(STORE));
+  const [favorites, setFavorites] = useState<string[]>(() => readFavorites(STORE));
+  const [draft, setDraft] = useState({ text: '', sourceLang: 'EN', targetLang: 'FR' });
+  const [result, setResult] = useState<TranslateResult | null>(null);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const requestId = useRef(0);
 
   useEffect(() => {
-    let cancelled = false;
-
-    fetchLanguages()
-      .then((data) => {
-        if (cancelled || data.languages.length === 0) return;
-        setLanguages(data.languages);
-        setMaxTextLength(data.maxTextLength);
-        setDraft((current) => {
-          const codes = new Set(data.languages.map((item) => item.code));
-          if (codes.has(current.sourceLang) && codes.has(current.targetLang)) return current;
-          return { ...current, ...pickPair(data.languages) };
-        });
-      })
-      .catch(() => {
-        // Offline or server down: keep the short fallback list; Translate says why.
-      });
-
-    fetchHealth()
-      .then((info) => {
-        if (!cancelled) setHealth(info);
-      })
-      .catch(() => {
-        // The health line is a nicety; the app works without it.
-      });
-
-    return () => {
-      cancelled = true;
-    };
+    let active = true;
+    void Promise.all([fetchHealth(), fetchLanguages()]).then(([healthInfo, languageInfo]) => {
+      if (active) { setHealth(healthInfo); setLanguages(languageInfo.languages); }
+    }).catch(() => { if (active) setError('The translation service could not be reached. Try again shortly.'); });
+    return () => { active = false; };
   }, []);
 
-  const patchDraft = useCallback((patch: Partial<Draft>) => {
-    setDraft((current) => ({ ...current, ...patch }));
+  useEffect(() => {
+    const navigate = () => setScreen(currentScreen());
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
   }, []);
 
-  const openEntry = useCallback((entry: HistoryEntry) => {
+  function navigate(next: Screen) {
+    window.location.hash = next;
+    setScreen(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  const runTranslation = useCallback(async (text: string, source: string, target: string, autoDetect = false) => {
+    const clean = text.trim();
+    if (!clean) { setError('Type or speak something to translate.'); return; }
+    if (!health?.configured) { setError('Translation is unavailable until a provider is configured on the server.'); return; }
+    const id = ++requestId.current;
+    setLoading(true); setError('');
+    try {
+      const translated = await translate({ text: clean, sourceLang: source, targetLang: target, autoDetect });
+      if (id !== requestId.current) return;
+      setResult(translated);
+      setHistory(addEntry(STORE, { text: clean, translation: translated.text, sourceLang: translated.detectedSourceLang ?? source, targetLang: target, provider: translated.provider, live: translated.live }));
+    } catch (reason) {
+      if (id === requestId.current) { setResult(null); setError(reason instanceof Error ? reason.message : 'Translation failed. Please try again.'); }
+    } finally {
+      if (id === requestId.current) setLoading(false);
+    }
+  }, [health]);
+
+  function usePhrase(phrase: Phrase) {
+    const next = { text: phrase.english, sourceLang: 'EN', targetLang: 'FR' };
+    setDraft(next); setResult(null); navigate('translate');
+    void runTranslation(next.text, next.sourceLang, next.targetLang);
+  }
+
+  function openHistory(entry: HistoryEntry) {
     setDraft({ text: entry.text, sourceLang: entry.sourceLang, targetLang: entry.targetLang });
-    setScreen('translate');
-  }, []);
-
-  const handleTranslated = useCallback(
-    (result: TranslateResult, sentText: string) => {
-      setHistory(
-        addEntry(store, {
-          text: sentText,
-          translation: result.translation,
-          sourceLang: result.sourceLang,
-          targetLang: result.targetLang,
-          provider: result.provider,
-          live: result.live,
-        }),
-      );
-    },
-    [store],
-  );
-
-  const handleDelete = useCallback(
-    (id: string) => {
-      setHistory(removeEntry(store, id));
-    },
-    [store],
-  );
-
-  const handleClear = useCallback(() => {
-    setHistory(clearHistory(store));
-  }, [store]);
-
-  if (!welcomed) {
-    return (
-      <WelcomeScreen
-        onStart={() => {
-          store.setItem(WELCOME_KEY, '1');
-          setWelcomed(true);
-        }}
-      />
-    );
+    setResult({ text: entry.translation, sourceLang: entry.sourceLang, targetLang: entry.targetLang, detectedSourceLang: entry.sourceLang, provider: entry.provider, live: entry.live });
+    navigate('translate');
   }
 
   return (
-    <div className="app">
-      <div className="shell">
-        <header className="brandbar">
-          <div className="brand">
-            <Orb size="sm" />
-            <span>
-              Ghost Translate <small>Speak freely. Understand everyone.</small>
-            </span>
-          </div>
-          <nav className="nav" aria-label="Main">
-            {NAV.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setScreen(item.id)}
-                aria-current={screen === item.id ? 'page' : undefined}
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-        </header>
-
-        <main>
-          {screen === 'home' ? (
-            <HomeScreen
-              languages={languages}
-              history={history}
-              health={health}
-              onStart={() => setScreen('translate')}
-              onOpen={openEntry}
-              onViewAll={() => setScreen('history')}
-            />
-          ) : null}
-
-          {screen === 'translate' ? (
-            <TranslateScreen
-              languages={languages}
-              maxTextLength={maxTextLength}
-              draft={draft}
-              onDraftChange={patchDraft}
-              onTranslated={handleTranslated}
-            />
-          ) : null}
-
-          {screen === 'history' ? (
-            <HistoryScreen
-              languages={languages}
-              history={history}
-              onOpen={openEntry}
-              onDelete={handleDelete}
-              onClear={handleClear}
-              onStart={() => setScreen('translate')}
-            />
-          ) : null}
-        </main>
-      </div>
-
-      <footer className="app-footer">
-        <p>
-          History stays in this browser. Text is sent to the translation service only when you tap
-          Translate.
-        </p>
-        {health ? (
-          <p>
-            {health.live ? `Live translations by ${health.provider}.` : 'Test provider: results are marked [stub] and are not real translations.'}
-          </p>
-        ) : null}
-      </footer>
+    <div className="app-shell">
+      <header className="app-header">
+        <a className="brand" href="#translate" onClick={(event) => { event.preventDefault(); navigate('translate'); }}><GhostLogo small /><span>Ghost Translate</span></a>
+        <span className={health?.configured ? 'service-status is-online' : 'service-status'}><i />{health?.configured ? 'Ready' : 'Offline'}</span>
+      </header>
+      <main className="app-main">
+        {screen === 'translate' ? <TranslateScreen languages={languages} health={health} draft={draft} result={result} error={error} loading={loading} favorites={favorites} onDraftChange={setDraft} onTranslate={runTranslation} onClear={() => { requestId.current += 1; setDraft({ ...draft, text: '' }); setResult(null); setError(''); setLoading(false); }} onShowFavorites={() => navigate('favorites')} /> : null}
+        {screen === 'phrasebook' || screen === 'favorites' ? <PhrasebookScreen languages={languages} favorites={favorites} onlyFavorites={screen === 'favorites'} onToggleFavorite={(id) => setFavorites(toggleFavorite(STORE, id))} onUse={usePhrase} /> : null}
+        {screen === 'history' ? <HistoryScreen languages={languages} history={history} onOpen={openHistory} onDelete={(id) => setHistory(removeEntry(STORE, id))} onClear={() => setHistory(clearHistory(STORE))} onStart={() => navigate('translate')} /> : null}
+      </main>
+      <footer className="privacy-footer"><span>Private by design</span><span>History stays on this device</span></footer>
+      <nav className="bottom-nav" aria-label="Main navigation">
+        <button type="button" className={screen === 'translate' ? 'is-active' : ''} onClick={() => navigate('translate')}><TranslateIcon /><span>Translate</span></button>
+        <button type="button" className={screen === 'phrasebook' || screen === 'favorites' ? 'is-active' : ''} onClick={() => navigate('phrasebook')}><BookIcon /><span>Phrasebook</span></button>
+        <button type="button" className={screen === 'history' ? 'is-active' : ''} onClick={() => navigate('history')}><ClockIcon /><span>History</span></button>
+      </nav>
     </div>
   );
 }
