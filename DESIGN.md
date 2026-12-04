@@ -6,7 +6,7 @@ The reference photo (deep navy/black background, soft blue and cyan glow, rounde
 
 ## Feeling
 
-Calm, quiet, premium. Dark like a night sky, glowing like a screen in a dark room. Text is the hero: never let glow, blur or decoration compete with the words being read.
+Calm, quiet, professional. Dark like a night sky, but flat: one solid accent, white headings, no neon. Text is the hero: never let glow, blur or decoration compete with the words being read.
 
 ## Colour tokens (all defined once at the top of `client/src/styles.css`)
 
