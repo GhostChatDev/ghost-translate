@@ -388,8 +388,11 @@ input {
   border-color: rgba(255, 122, 138, 0.4);
 }
 
+/* Grows across the row, never taller: a flex-basis here became the button's
+   height inside a column (the phone layout), which made a giant oval. */
 .btn--wide {
-  flex: 1 1 220px;
+  flex: 1 1 0%;
+  min-width: 0;
 }
 
 .btn--sm {
