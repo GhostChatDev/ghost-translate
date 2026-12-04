@@ -214,3 +214,23 @@ export function ChevronIcon(props: IconProps) {
     </Svg>
   );
 }
+
+export function ClipboardIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="6" y="5" width="12" height="16" rx="2" />
+      <path d="M9 5V3.5A1.5 1.5 0 0 1 10.5 2h3A1.5 1.5 0 0 1 15 3.5V5" />
+      <path d="M9.5 11h5M9.5 15h3.5" />
+    </Svg>
+  );
+}
+
+export function SearchIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.8-3.8" />
+    </Svg>
+  );
+}
+
