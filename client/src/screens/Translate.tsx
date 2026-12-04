@@ -355,41 +355,69 @@ export function TranslateScreen({
         </p>
       ) : null}
 
-      <section className="voice-dock" aria-label="Voice translation controls">
-        <button
-          type="button"
-          className={autoDetect ? 'dock-action is-active' : 'dock-action'}
-          onClick={() => setAutoDetect(!autoDetect)}
-          aria-pressed={autoDetect}
-        >
-          <GlobeIcon width={20} height={20} />
-          <span>Auto Detect</span>
-          <small>{autoDetect ? 'On' : 'Off'}</small>
-        </button>
-
-        <div className={listening ? 'microphone-wrap is-listening' : 'microphone-wrap'}>
-          <div className="sound-waves" aria-hidden="true">
-            {Array.from({ length: 24 }, (_, index) => (
-              <i key={index} style={{ '--wave': index } as React.CSSProperties} />
-            ))}
-          </div>
+      {mode === 'voice' ? (
+        <section className="voice-dock" aria-label="Voice translation controls">
           <button
             type="button"
-            className="microphone-button"
-            onClick={toggleMicrophone}
-            aria-label={listening ? 'Stop listening' : 'Start voice input'}
+            className={autoDetect ? 'dock-action is-active' : 'dock-action'}
+            onClick={() => setAutoDetect(!autoDetect)}
+            aria-pressed={autoDetect}
           >
-            {listening ? <StopIcon width={30} height={30} /> : <MicIcon width={32} height={32} />}
+            <GlobeIcon width={20} height={20} />
+            <span>Auto Detect</span>
+            <small>{autoDetect ? 'On' : 'Off'}</small>
           </button>
-          <span className="mic-caption">{listening ? 'Listening… tap to stop' : 'Tap to speak'}</span>
-        </div>
 
-        <button type="button" className="dock-action" onClick={onOpenHistory}>
-          <HistoryIcon width={20} height={20} />
-          <span>History</span>
-          <small>Saved here</small>
-        </button>
-      </section>
+          <div className={listening ? 'microphone-wrap is-listening' : 'microphone-wrap'}>
+            <div className="sound-waves" aria-hidden="true">
+              {Array.from({ length: 24 }, (_, index) => (
+                <i key={index} style={{ '--wave': index } as React.CSSProperties} />
+              ))}
+            </div>
+            <button
+              type="button"
+              className="microphone-button"
+              onClick={toggleMicrophone}
+              aria-label={listening ? 'Stop listening' : 'Start voice input'}
+            >
+              {listening ? <StopIcon width={30} height={30} /> : <MicIcon width={32} height={32} />}
+            </button>
+            <span className="mic-caption">{listening ? 'Listening… tap to stop' : 'Tap to speak'}</span>
+          </div>
+
+          <button type="button" className="dock-action" onClick={onOpenHistory}>
+            <HistoryIcon width={20} height={20} />
+            <span>History</span>
+            <small>Saved here</small>
+          </button>
+        </section>
+      ) : (
+        <section className="text-mode-panel" aria-label="Text translation tools">
+          <div className="text-mode-bar">
+            <button
+              type="button"
+              className={autoDetect ? 'dock-action is-active' : 'dock-action'}
+              onClick={() => setAutoDetect(!autoDetect)}
+              aria-pressed={autoDetect}
+            >
+              <GlobeIcon width={18} height={18} />
+              <span>Auto Detect</span>
+              <small>{autoDetect ? 'On' : 'Off'}</small>
+            </button>
+            <button type="button" className="dock-action" onClick={() => void pasteFromClipboard()}>
+              <ClipboardIcon width={18} height={18} />
+              <span>Paste</span>
+              <small>From clipboard</small>
+            </button>
+            <button type="button" className="dock-action" onClick={onOpenPhrasebook}>
+              <BookIcon width={18} height={18} />
+              <span>Phrasebook</span>
+              <small>Travel phrases</small>
+            </button>
+          </div>
+          <p className="text-mode-hint">Keyboard shortcut: Ctrl / ⌘ + Enter to translate.</p>
+        </section>
+      )}
     </div>
   );
 }
