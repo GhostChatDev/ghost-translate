@@ -326,15 +326,18 @@ export function TranslateScreen({
         </section>
       </div>
 
-      {!draft.text.trim() ? (
-        <div className="quick-phrases" aria-label="Quick phrases">
-          {QUICK_STARTERS.map((phrase) => (
-            <button key={phrase} type="button" className="quick-chip" onClick={() => useStarter(phrase)}>
-              {phrase}
-            </button>
-          ))}
-        </div>
-      ) : null}
+      <div className="quick-phrases" aria-label="Quick phrases">
+        {QUICK_STARTERS.map((phrase) => (
+          <button
+            key={phrase}
+            type="button"
+            className={draft.text.trim() === phrase ? 'quick-chip is-active' : 'quick-chip'}
+            onClick={() => useStarter(phrase)}
+          >
+            {phrase}
+          </button>
+        ))}
+      </div>
 
       <div className="mode-tabs" role="tablist" aria-label="Input mode">
         <button type="button" role="tab" aria-selected={mode === 'voice'} className={mode === 'voice' ? 'is-active' : ''} onClick={() => pickMode('voice')}>

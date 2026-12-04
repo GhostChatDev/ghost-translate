@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { LANGUAGES } from '../../shared/languages';
 import { fetchHealth, fetchLanguages, translate, type HealthInfo, type Language, type TranslateResult } from './api';
 import { addEntry, clearHistory, defaultStore, readHistory, removeEntry, type HistoryEntry } from './history';
 import { readFavorites, toggleFavorite } from './favorites';
@@ -12,7 +13,33 @@ import { CameraScreen } from './screens/Camera';
 import { ProfileScreen } from './screens/Profile';
 
 type Screen = 'translate' | 'phrasebook' | 'favorites' | 'history' | 'camera' | 'profile';
+type Draft = { text: string; sourceLang: string; targetLang: string };
 const STORE = defaultStore();
+const DRAFT_KEY = 'ghost-translate.draft.v1';
+const DEFAULT_DRAFT: Draft = { text: '', sourceLang: 'EN', targetLang: 'ES' };
+
+function readDraft(): Draft {
+  try {
+    const raw = STORE.getItem(DRAFT_KEY);
+    if (!raw) return DEFAULT_DRAFT;
+    const parsed = JSON.parse(raw) as Partial<Draft>;
+    return {
+      text: typeof parsed.text === 'string' ? parsed.text : '',
+      sourceLang: typeof parsed.sourceLang === 'string' && parsed.sourceLang ? parsed.sourceLang : 'EN',
+      targetLang: typeof parsed.targetLang === 'string' && parsed.targetLang ? parsed.targetLang : 'ES',
+    };
+  } catch {
+    return DEFAULT_DRAFT;
+  }
+}
+
+function saveDraft(draft: Draft): void {
+  try {
+    STORE.setItem(DRAFT_KEY, JSON.stringify(draft));
+  } catch {
+    // Storage full or blocked: keep the app usable.
+  }
+}
 
 function currentScreen(): Screen {
   const page = window.location.hash.slice(1);
@@ -22,19 +49,27 @@ function currentScreen(): Screen {
 export function App() {
   const [screen, setScreen] = useState<Screen>(currentScreen);
   const [health, setHealth] = useState<HealthInfo | null>(null);
-  const [languages, setLanguages] = useState<Language[]>([]);
+  const [languages, setLanguages] = useState<Language[]>(LANGUAGES);
   const [history, setHistory] = useState<HistoryEntry[]>(() => readHistory(STORE));
   const [favorites, setFavorites] = useState<string[]>(() => readFavorites(STORE));
-  const [draft, setDraft] = useState({ text: '', sourceLang: 'EN', targetLang: 'ES' });
+  const [draft, setDraft] = useState<Draft>(readDraft);
   const [result, setResult] = useState<TranslateResult | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const requestId = useRef(0);
 
+  const updateDraft = useCallback((next: Draft) => {
+    setDraft(next);
+    saveDraft(next);
+  }, []);
+
   useEffect(() => {
     let active = true;
     void Promise.all([fetchHealth(), fetchLanguages()]).then(([healthInfo, languageInfo]) => {
-      if (active) { setHealth(healthInfo); setLanguages(languageInfo.languages); }
+      if (active) {
+        setHealth(healthInfo);
+        if (languageInfo.languages.length > 0) setLanguages(languageInfo.languages);
+      }
     }).catch(() => { if (active) setError('The translation service could not be reached. Try again shortly.'); });
     return () => { active = false; };
   }, []);
@@ -71,12 +106,12 @@ export function App() {
 
   function usePhrase(phrase: Phrase) {
     const next = { text: phrase.english, sourceLang: 'EN', targetLang: 'ES' };
-    setDraft(next); setResult(null); navigate('translate');
+    updateDraft(next); setResult(null); navigate('translate');
     void runTranslation(next.text, next.sourceLang, next.targetLang);
   }
 
   function openHistory(entry: HistoryEntry) {
-    setDraft({ text: entry.text, sourceLang: entry.sourceLang, targetLang: entry.targetLang });
+    updateDraft({ text: entry.text, sourceLang: entry.sourceLang, targetLang: entry.targetLang });
     setResult({ translation: entry.translation, text: entry.translation, sourceLang: entry.sourceLang, targetLang: entry.targetLang, detectedSourceLang: entry.sourceLang, provider: entry.provider, live: entry.live, characters: entry.text.length });
     navigate('translate');
   }
@@ -88,7 +123,7 @@ export function App() {
         <span className={health?.configured ? 'service-status is-online' : 'service-status'}><i />{health?.configured ? 'Ready' : 'Offline'}</span>
       </header>
       <main className="app-main">
-        {screen === 'translate' ? <TranslateScreen languages={languages} health={health} draft={draft} result={result} error={error} loading={loading} onDraftChange={setDraft} onTranslate={runTranslation} onClear={() => { requestId.current += 1; setDraft({ ...draft, text: '' }); setResult(null); setError(''); setLoading(false); }} onOpenHistory={() => navigate('history')} onOpenPhrasebook={() => navigate('phrasebook')} onOpenCamera={() => navigate('camera')} /> : null}
+        {screen === 'translate' ? <TranslateScreen languages={languages} health={health} draft={draft} result={result} error={error} loading={loading} onDraftChange={updateDraft} onTranslate={runTranslation} onClear={() => { requestId.current += 1; updateDraft({ ...draft, text: '' }); setResult(null); setError(''); setLoading(false); }} onOpenHistory={() => navigate('history')} onOpenPhrasebook={() => navigate('phrasebook')} onOpenCamera={() => navigate('camera')} /> : null}
         {screen === 'phrasebook' || screen === 'favorites' ? <PhrasebookScreen languages={languages} favorites={favorites} onlyFavorites={screen === 'favorites'} onToggleFavorite={(id) => setFavorites(toggleFavorite(STORE, id))} onUse={usePhrase} /> : null}
         {screen === 'history' ? <HistoryScreen languages={languages} history={history} onOpen={openHistory} onDelete={(id) => setHistory(removeEntry(STORE, id))} onClear={() => setHistory(clearHistory(STORE))} onStart={() => navigate('translate')} /> : null}
         {screen === 'camera' ? <CameraScreen onBack={() => navigate('translate')} /> : null}
