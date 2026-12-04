@@ -16,24 +16,27 @@ Calm, quiet, premium. Dark like a night sky, glowing like a screen in a dark roo
 | `--bg-deep` | `#03050d` | Gradient stop behind the shell |
 | `--surface` | `rgba(17, 26, 47, 0.72)` | Glass panel fill |
 | `--surface-2` | `#16203a` | Solid panels (inputs, rows) |
+| `--surface-glass` | `linear-gradient(180deg, rgba(26, 38, 66, 0.72), rgba(11, 17, 33, 0.82))` | Card fill (glass gradient) |
 | `--border` | `#24314f` | Hairline borders |
 | `--border-soft` | `rgba(120, 160, 255, 0.16)` | Hover / focus border |
 | `--text` | `#eef3ff` | Primary text (contrast ≥ 13:1 on `--bg`) |
 | `--muted` | `#9aa8c7` | Secondary text (≈ 7:1) |
 | `--accent` | `#5b8cff` | Primary actions, focus ring |
+| `--accent-soft` | `rgba(91, 140, 255, 0.14)` | Accent wash behind chips and panels |
 | `--cyan` | `#3de0ff` | Cyan glow, orb highlight |
+| `--cyan-soft` | `rgba(61, 224, 255, 0.12)` | Cyan wash on the focus ring and success card |
 | `--success` | `#4ade80` | Success state |
 | `--danger` | `#ff7a8a` | Errors, destructive actions |
 | `--warn` | `#ffd166` | Provider / offline notices |
 
-Glow is one blurred radial behind the orb and one soft shadow on the primary button — not on every panel. Blur on panels is `backdrop-filter: blur(14px)` at most, and panels fall back to `--surface-solid` where the filter is unsupported.
+Glow is one blurred radial behind the orb and one soft shadow on the primary button — not on every panel. Blur on panels is `backdrop-filter: blur(14px)` at most, and panels fall back to `--surface-2` where the filter is unsupported.
 
 ## Type
 
-- One stack: `'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`.
-- Scale (rem): body 1, small 0.875, title 1.25, hero 2 to 2.5 (clamped).
-- Weights: 400 body, 500 labels/buttons, 600 titles. No light weights on dark (they look thinner and fail contrast).
-- Line height 1.55 for body, 1.2 for headings. Body never below 14 px.
+- One stack: `ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif` (`--font`).
+- Scale: body 15 px, small 12–13 px, h3 15 px, h2 20 px, hero `clamp(28px, 6vw, 34px)`.
+- Weights: 500 to 600 for labels, buttons and titles, 700 for the hero only. No light weights on dark (they look thinner and fail contrast).
+- Line height 1.55 for body, 1.2 for headings. Body never below 13 px on a dark card.
 
 ## Space, shape, motion
 
