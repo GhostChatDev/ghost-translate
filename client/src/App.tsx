@@ -88,7 +88,7 @@ export function App() {
         <span className={health?.configured ? 'service-status is-online' : 'service-status'}><i />{health?.configured ? 'Ready' : 'Offline'}</span>
       </header>
       <main className="app-main">
-        {screen === 'translate' ? <TranslateScreen languages={languages} health={health} draft={draft} result={result} error={error} loading={loading} onDraftChange={setDraft} onTranslate={runTranslation} onClear={() => { requestId.current += 1; setDraft({ ...draft, text: '' }); setResult(null); setError(''); setLoading(false); }} onOpenHistory={() => navigate('history')} onOpenCamera={() => navigate('camera')} /> : null}
+        {screen === 'translate' ? <TranslateScreen languages={languages} health={health} draft={draft} result={result} error={error} loading={loading} onDraftChange={setDraft} onTranslate={runTranslation} onClear={() => { requestId.current += 1; setDraft({ ...draft, text: '' }); setResult(null); setError(''); setLoading(false); }} onOpenHistory={() => navigate('history')} onOpenPhrasebook={() => navigate('phrasebook')} onOpenCamera={() => navigate('camera')} /> : null}
         {screen === 'phrasebook' || screen === 'favorites' ? <PhrasebookScreen languages={languages} favorites={favorites} onlyFavorites={screen === 'favorites'} onToggleFavorite={(id) => setFavorites(toggleFavorite(STORE, id))} onUse={usePhrase} /> : null}
         {screen === 'history' ? <HistoryScreen languages={languages} history={history} onOpen={openHistory} onDelete={(id) => setHistory(removeEntry(STORE, id))} onClear={() => setHistory(clearHistory(STORE))} onStart={() => navigate('translate')} /> : null}
         {screen === 'camera' ? <CameraScreen onBack={() => navigate('translate')} /> : null}
